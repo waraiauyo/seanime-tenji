@@ -45,6 +45,12 @@ follow new Tenji versions. A change is dropped once upstream ships the same thin
   switchers use the system Liquid Glass material, with brighter unselected icons. Other platforms
   keep the solid bar.
 
+### Apple TV
+
+- **Steady brightness with subtitles.** The picture no longer gets darker while a subtitle is on
+  screen. On tvOS, subtitles are drawn on a layer above the video instead of being merged into each
+  video frame, so the frames reach the TV unchanged.
+
 ### Torrent streaming
 
 - **Typed searches are kept.** A release name typed in smart search is no longer replaced by the
