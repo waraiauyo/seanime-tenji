@@ -159,7 +159,11 @@ final class MPVLayerRenderer {
 
         // Composite subtitles into the AVFoundation video frames from startup so
         // PiP and rotation changes use the same subtitle path.
-        #if targetEnvironment(simulator)
+        // tvOS has neither, and there the composited frames darken the whole picture
+        // while a subtitle is on screen: mpv re-renders each of them as RGB, and tvOS
+        // shows that differently from the decoder's own frames. mpv then draws the
+        // subtitles on a layer above the video instead.
+        #if targetEnvironment(simulator) || os(tvOS)
         checkError(mpv_set_option_string(handle, "avfoundation-composite-osd", "no"))
         #else
         checkError(mpv_set_option_string(handle, "avfoundation-composite-osd", "yes"))

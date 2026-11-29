@@ -45,6 +45,11 @@ follow new Tenji versions. A change is dropped once upstream ships the same thin
   switchers use the system Liquid Glass material, with brighter unselected icons. Other platforms
   keep the solid bar.
 
+### Apple TV
+
+- **Subtitles no longer darken the video.** mpv draws them on a layer above the video instead of
+  re-rendering every frame that shows one.
+
 ### Torrent streaming
 
 - **Typed searches are kept.** A release name typed in smart search is no longer replaced by the
