@@ -4,7 +4,7 @@
 </a>
 </p>
 
-<h1 align="center"><b>Seanime Tenji, iPad fork</b></h1>
+<h1 align="center"><b>Seanime Tenji, iPad and Apple TV fork</b></h1>
 
 <p align="center">
   <a href="https://github.com/5rahim/seanime-tenji">Upstream project</a> |
@@ -14,8 +14,8 @@
 
 This is a personal fork of [Seanime Tenji](https://github.com/5rahim/seanime-tenji), the mobile and TV
 client for a [Seanime](https://seanime.app/) media server. It is built from source and installed on an
-iPad with Xcode and an Apple developer account, so it can carry fixes and features that the official
-Tenji release does not have yet.
+iPad and an Apple TV with Xcode and an Apple developer account, so it can carry fixes and features
+that the official Tenji release does not have yet.
 
 It is not a replacement for Tenji and has no App Store or TestFlight build. To use Tenji normally,
 install the [official release](https://github.com/5rahim/seanime-tenji/releases).
@@ -24,6 +24,8 @@ install the [official release](https://github.com/5rahim/seanime-tenji/releases)
 
 - **iPad issues.** The official build leaves the status bar over the video on iPadOS
   ([5rahim/seanime-tenji#49](https://github.com/5rahim/seanime-tenji/issues/49), still open).
+- **Apple TV issue.** The official build darkens the whole picture while a subtitle is on screen.
+  There is no upstream issue for it yet.
 - **Fixes that are not released yet**, such as an open upstream pull request.
 - **Personal features:** a French interface, and choosing multi-sub releases when a torrent is
   picked automatically.
@@ -47,8 +49,13 @@ follow new Tenji versions. A change is dropped once upstream ships the same thin
 
 ### Apple TV
 
-- **Subtitles no longer darken the video.** mpv draws them on a layer above the video instead of
-  re-rendering every frame that shows one.
+- **Subtitles no longer darken the video.** While a subtitle was on screen, mpv merged it into each
+  video frame by re-rendering the frame as RGB, and tvOS showed those frames darker than the
+  decoder's own, so the picture dimmed until the subtitle went away. Merging subtitles into the
+  frames exists for Picture in Picture and rotation, which tvOS does not have. On tvOS, mpv now
+  draws subtitles on a layer above the video, as it already did in the simulator. iPhone and iPad
+  keep merging them. The change is in
+  [`MPVLayerRenderer.swift`](modules/expo-mpv-player/ios/MPVLayerRenderer.swift).
 
 ### Torrent streaming
 
@@ -89,6 +96,9 @@ The script installs the dependencies, applies `patches/`, generates the iOS proj
 Release and installs the app on the first paired iPad. It signs with the fork owner's team: with
 another account, set `TEAM_ID` to your Apple team ID. Faster rebuilds, other devices and updating
 to a new Tenji version are covered in [`ipad/README.md`](ipad/README.md).
+
+The Apple TV has no build script yet. Its manual steps are in
+[`ipad/README.md`](ipad/README.md#apple-tv).
 
 > [!WARNING]
 > Decline the in-app quick updates (OTA). They replace the app's code with the upstream version and

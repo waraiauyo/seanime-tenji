@@ -1,7 +1,8 @@
-# iPad build
+# iPad and Apple TV build
 
-How to build this fork and install it on an iPad. What the fork is and what it changes compared to
-[Seanime Tenji](https://github.com/5rahim/seanime-tenji) is in the [main README](../README.md).
+How to build this fork and install it on an iPad or an Apple TV. What the fork is and what it
+changes compared to [Seanime Tenji](https://github.com/5rahim/seanime-tenji) is in the
+[main README](../README.md).
 
 ## Build and install
 
@@ -39,6 +40,52 @@ The app stays valid until the signing certificate expires (one year with a paid 
 
 Decline the in-app quick updates (OTA): they replace the app's code with the upstream version and
 undo the fork's changes.
+
+## Apple TV
+
+There is no script for the Apple TV yet. Its project is generated from the same app with
+`EXPO_TV=1`, and it replaces `ios/`, so the iPad project is moved aside first and put back at the
+end. Run these steps after an iPad build, which installs the dependencies and applies `patches/`.
+
+1. Keep the iPad project aside:
+
+   ```bash
+   mv ios ../ios-ipad
+   ```
+
+2. Generate the tvOS project. Use a bundle identifier registered to your team. On the fork owner's
+   Apple TV it is `app.seanime.tenji`, so a new build replaces the installed app and keeps its data.
+
+   ```bash
+   LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 EXPO_TV=1 CI=1 \
+     EXPO_IOS_BUNDLE_ID=<bundle id> EXPO_APPLE_TEAM_ID=<team ID> \
+     npx expo prebuild --platform ios --clean
+   ```
+
+3. Build in Release. This takes several minutes.
+
+   ```bash
+   xcodebuild -quiet \
+     -workspace ios/SeanimeTenji.xcworkspace -scheme SeanimeTenji -configuration Release \
+     -destination 'generic/platform=tvOS' -derivedDataPath ios/build/dd \
+     -allowProvisioningUpdates CODE_SIGN_STYLE=Automatic DEVELOPMENT_TEAM=<team ID> \
+     build
+   ```
+
+4. Install and launch it. `xcrun devicectl list devices` gives the Apple TV's identifier; it must
+   be paired with the Mac.
+
+   ```bash
+   APP="$(ls -d ios/build/dd/Build/Products/Release-appletvos/*.app)"
+   xcrun devicectl device install app --device <Apple TV identifier> "$APP"
+   xcrun devicectl device process launch --device <Apple TV identifier> --terminate-existing <bundle id>
+   ```
+
+5. Put the iPad project back:
+
+   ```bash
+   rm -rf ios && mv ../ios-ipad ios
+   ```
 
 ## Updating to a new Tenji version
 
